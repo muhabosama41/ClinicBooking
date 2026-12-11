@@ -5,3 +5,13 @@ __pycache__/
 *.db
 backend/instance/
 .env
+
+# Environment variables
+.env.*
+!.env.example
+
+# Cloudflare executable
+cloudflared.exe
+
+# Logs
+*.log
