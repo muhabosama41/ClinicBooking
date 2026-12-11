@@ -1,0 +1,19 @@
+{% extends 'base.html' %}{% import '_macros.html' as m %}{% block title %}Complete visit{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Complete visit</h1><p>{{ a.patient }} · {{ a.date|pretty_date }}, {{ a.time|time_range }}</p></div>
+<a class="btn btn-ghost" href="{{ url_for('doctor.dashboard') }}">Back</a></div>
+<div class="cols" style="grid-template-columns:minmax(0,1fr) 300px">
+<form method="post" class="panel stack">
+  {{ m.csrf() }}
+  <label class="field"><span>Diagnosis</span><textarea name="diagnosis" rows="3" required>{{ request.form.diagnosis or '' }}</textarea></label>
+  <label class="field"><span>Prescription</span><textarea name="prescription" rows="4">{{ request.form.prescription or '' }}</textarea></label>
+  <label class="field"><span>Additional notes</span><textarea name="notes" rows="3">{{ request.form.notes or '' }}</textarea></label>
+  <div class="row"><button class="btn">Complete visit</button><a class="btn btn-ghost" href="{{ url_for('doctor.dashboard') }}">Cancel</a></div>
+</form>
+<aside class="panel"><h3>Patient</h3>
+  <dl class="facts" style="grid-template-columns:90px 1fr;margin-top:12px">
+    <dt>Name</dt><dd>{{ a.patient }}</dd><dt>Email</dt><dd style="word-break:break-all">{{ a.patient_email }}</dd>
+    <dt>Services</dt><dd>{{ a.services_list or 'None' }}</dd>
+  </dl></aside>
+</div>
+{% endblock %}

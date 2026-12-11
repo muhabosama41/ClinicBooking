@@ -1,0 +1,37 @@
+{% extends 'base.html' %}{% import '_macros.html' as m %}{% block title %}Appointment details{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Appointment details</h1><p>{{ a.doctor }} · {{ a.date|pretty_date }}</p></div>
+<a class="btn btn-ghost" href="{{ url_for('patient.my_appointments') }}">Back to appointments</a></div>
+<div class="cols">
+  <section class="panel"><h2>Visit</h2>
+    <dl class="facts">
+      <dt>Doctor</dt><dd>{{ a.doctor }}</dd>
+      <dt>Specialty</dt><dd>{{ a.specialty }}</dd>
+      <dt>Date</dt><dd>{{ a.date|pretty_date }}</dd>
+      <dt>Time</dt><dd class="num">{{ a.time|time_range }} ({{ VISIT_MINUTES }} minutes)</dd>
+      <dt>Status</dt><dd>{{ m.pill(a.status) }}</dd>
+    </dl>
+  </section>
+  <section class="panel"><h2>Cost</h2>
+    <dl class="facts">
+      <dt>Visit fee</dt><dd class="num">{{ a.visit_fee|egp }}</dd>
+      {% for s in svcs %}<dt>{{ s.name }}</dt><dd class="num">{{ s.price|egp }}</dd>{% else %}<dt>Services</dt><dd>None</dd>{% endfor %}
+      {% if a.coupon_discount %}<dt>Coupon {{ a.coupon_code }}</dt><dd class="num">−{{ a.coupon_discount|egp }}</dd>{% endif %}
+      {% if a.points_used %}<dt>Loyalty points ({{ a.points_used }})</dt><dd class="num">−{{ a.points_discount|egp }}</dd>{% endif %}
+      <dt><b>Total</b></dt><dd class="num"><b>{{ a.total|egp }}</b></dd>
+    </dl>
+    <p class="muted small" style="margin-top:14px">Services don't add time to your visit.</p>
+  </section>
+</div>
+{% if a.status == 'completed' %}
+<section class="panel"><h2>Doctor's notes</h2>
+  <div class="record"><h4>Diagnosis</h4><p>{{ a.diagnosis }}</p>
+  <h4>Prescription</h4><p>{{ a.prescription or 'No prescription.' }}</p>
+  <h4>Notes</h4><p>{{ a.notes or 'No additional notes.' }}</p></div>
+</section>
+{% endif %}
+{% if a.status in ['pending','accepted'] %}
+<form method="post" action="{{ url_for('patient.cancel', aid=a.id) }}" data-confirm="Cancel this appointment?" style="margin-top:20px">{{ m.csrf() }}
+<button class="btn btn-danger">Cancel appointment</button></form>
+{% endif %}
+{% endblock %}

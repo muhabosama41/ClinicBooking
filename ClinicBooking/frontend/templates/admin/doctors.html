@@ -1,0 +1,40 @@
+{% extends 'base.html' %}{% import '_macros.html' as m %}{% block title %}Doctors{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Doctors & schedules</h1><p>Add doctors, set their visit fee, and manage their working hours.</p></div></div>
+<div class="panel flush">
+  <div class="table-wrap"><table>
+    <thead><tr><th>Doctor</th><th>Specialty</th><th class="right">Visit fee</th><th>Working blocks</th><th></th></tr></thead>
+    <tbody>
+    {% for d in docs %}
+    <tr><td>{{ d.name }}<span class="sub">{{ d.email }}</span></td><td>{{ d.specialty }}</td>
+      <td class="right num">{{ d.fee|egp }}<span class="sub">{{ VISIT_MINUTES }} min</span></td>
+      <td>{{ d.blocks }} per week</td>
+      <td class="right"><a class="btn btn-sm" href="{{ url_for('admin.edit_doctor', did=d.id) }}">Edit & schedule</a>
+        <form class="inline" method="post" action="{{ url_for('admin.delete_doctor', did=d.id) }}" data-confirm="Delete {{ d.name }}? Their appointments will be deleted too.">{{ m.csrf() }}<button class="btn btn-danger btn-sm">Delete</button></form></td></tr>
+    {% else %}<tr><td colspan="5"><div class="empty">No doctors yet. Add the first one below.</div></td></tr>{% endfor %}
+    </tbody></table></div>
+</div>
+<div class="cols" style="margin-top:24px;grid-template-columns:minmax(0,2fr) minmax(240px,1fr)">
+<form method="post" action="{{ url_for('admin.add_doctor') }}" class="panel">
+  {{ m.csrf() }}<h2>Add a doctor</h2>
+  <div class="form-grid">
+    <label class="field"><span>Full name</span><input name="name" required></label>
+    <label class="field"><span>Email</span><input type="email" name="email" required></label>
+    <label class="field"><span>Password</span><input name="password" minlength="6" required></label>
+    <label class="field"><span>Specialty</span><select name="specialty_id" required>{% for s in specialties %}<option value="{{ s.id }}">{{ s.name }}</option>{% endfor %}</select></label>
+    <label class="field"><span>Visit fee (EGP)</span><input type="number" name="fee" min="0" step="1" value="0" required></label>
+    <label class="field"><span>Years of experience</span><input type="number" name="experience" min="0" value="0"></label>
+    <label class="field"><span>Phone</span><input name="phone"></label>
+    <label class="field"><span>Education</span><input name="education"></label>
+    <label class="field wide"><span>Short bio</span><input name="bio"></label>
+  </div>
+  <button class="btn" style="margin-top:16px">Add doctor</button>
+</form>
+<form method="post" action="{{ url_for('admin.add_specialty') }}" class="panel">
+  {{ m.csrf() }}<h2>Add a specialty</h2>
+  <label class="field"><span>Name</span><input name="name" required></label>
+  <button class="btn" style="margin-top:14px">Add specialty</button>
+  <p class="muted small" style="margin-top:12px">Existing: {{ specialties|map(attribute='name')|join(', ') }}</p>
+</form>
+</div>
+{% endblock %}

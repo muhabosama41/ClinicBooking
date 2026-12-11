@@ -1,0 +1,55 @@
+{% import '_macros.html' as m %}
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="csrf-token" content="{{ csrf_token() }}">
+<title>{% block title %}Clinic{% endblock %} · Clinic</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+{% set ep = request.endpoint or '' %}
+{% macro link(endpoint, label, match=None) %}
+<a href="{{ url_for(endpoint) }}" {% if ep == endpoint or (match and ep in match) %}aria-current="page"{% endif %}>{{ label }}</a>
+{% endmacro %}
+<div class="shell">
+  <aside class="rail">
+    <a class="brand" href="{{ url_for('auth.home') }}">{{ m.pulse_mark() }}Clinic</a>
+    <nav class="nav" aria-label="Main">
+      {% if session.role == 'patient' %}
+        {{ link('patient.doctors', 'Find a doctor', ['patient.book']) }}
+        {{ link('patient.my_appointments', 'My appointments', ['patient.appointment_detail']) }}
+        {{ link('patient.medical_history', 'Medical history') }}
+        {{ link('patient.points', 'Loyalty points') }}
+        <a href="{{ url_for('patient.notifications') }}" {% if ep == 'patient.notifications' %}aria-current="page"{% endif %}>Notifications{% if notif_count %}<span class="count" aria-label="{{ notif_count }} new">{{ notif_count }}</span>{% endif %}</a>
+      {% elif session.role == 'doctor' %}
+        {{ link('doctor.dashboard', 'Appointments & schedule', ['doctor.complete_visit']) }}
+      {% elif session.role == 'admin' %}
+        {{ link('admin.dashboard', 'Overview') }}
+        {{ link('admin.doctors', 'Doctors & schedules', ['admin.edit_doctor']) }}
+        {{ link('admin.services', 'Services') }}
+        {{ link('admin.coupons', 'Coupons') }}
+        {{ link('admin.appointments', 'Appointments', ['admin.appointment_details']) }}
+      {% endif %}
+    </nav>
+    <div class="rail-user">
+      <strong>{{ session.name }}</strong>
+      <span>{{ session.role|capitalize }}{% if session.role == 'patient' %} · {{ points_balance }} points{% endif %}</span>
+      <a href="{{ url_for('auth.logout') }}">Sign out</a>
+    </div>
+  </aside>
+  <main class="main">
+    {{ m.flashes() }}
+    {% if session.role == 'patient' and reminders and ep != 'patient.notifications' %}
+      {% for r in reminders[:2] %}<div class="notice notice-info reminder" role="status"><span>{{ r.message }}</span>
+        <a href="{{ url_for('patient.notifications') }}">See details</a></div>{% endfor %}
+    {% endif %}
+    {% block content %}{% endblock %}
+  </main>
+</div>
+{% if session.role == 'patient' %}{% include '_chatbot.html' %}{% endif %}
+<script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
+{% if session.role == 'patient' %}<script src="{{ url_for('static', filename='js/chatbot.js') }}" defer></script>{% endif %}
+</body>
+</html>

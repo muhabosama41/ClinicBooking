@@ -1,0 +1,28 @@
+{% extends 'base.html' %}{% block title %}Find a doctor{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Find a doctor</h1>
+<p>Every visit lasts {{ VISIT_MINUTES }} minutes. The visit fee is shown for each doctor; extra services are optional and priced separately.</p></div></div>
+<nav class="chips" style="margin-bottom:20px" aria-label="Specialty">
+  <a class="chip" href="{{ url_for('patient.doctors') }}" {% if not sp %}aria-current="true"{% endif %}>All</a>
+  {% for s in specialties %}<a class="chip" href="{{ url_for('patient.doctors', specialty=s.id) }}" {% if sp == s.id|string %}aria-current="true"{% endif %}>{{ s.name }}</a>{% endfor %}
+</nav>
+<div class="doctor-list">
+{% for d in doctors %}
+  <article class="doctor-row">
+    <div class="monogram" aria-hidden="true">{{ d.name.replace('Dr. ','')[:1] }}{{ (d.name.replace('Dr. ','').split(' ')[-1])[:1] }}</div>
+    <div>
+      <h3>{{ d.name }}</h3>
+      <span class="muted">{{ d.specialty }}{% if d.experience %} · {{ d.experience }} years of experience{% endif %}</span>
+      {% if d.bio %}<p class="bio">{{ d.bio }}</p>{% endif %}
+    </div>
+    <div class="price-box">
+      <span class="price">{{ d.fee|egp }}</span>
+      <span class="dur">{{ VISIT_MINUTES }}-minute visit</span>
+      <a class="btn" href="{{ url_for('patient.book', doctor_id=d.id) }}">Book a visit</a>
+    </div>
+  </article>
+{% else %}
+  <div class="empty">No doctors in this specialty yet. <a href="{{ url_for('patient.doctors') }}">Show all doctors</a></div>
+{% endfor %}
+</div>
+{% endblock %}

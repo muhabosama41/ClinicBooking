@@ -1,0 +1,28 @@
+{% extends 'base.html' %}{% import '_macros.html' as m %}{% block title %}Appointment details{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Appointment details</h1><p>{{ a.patient }} with {{ a.doctor }}</p></div>
+<a class="btn btn-ghost" href="{{ url_for('admin.appointments') }}">Back to appointments</a></div>
+{% if a.status == 'pending' %}
+<div class="panel row spread" style="margin-bottom:20px"><span>This request is waiting for your decision.</span>
+  <span class="row">
+  <form method="post" action="{{ url_for('admin.decide', aid=a.id, decision='accepted') }}">{{ m.csrf() }}<input type="hidden" name="next" value="/admin/appointment/{{ a.id }}"><button class="btn">Accept</button></form>
+  <form method="post" action="{{ url_for('admin.decide', aid=a.id, decision='rejected') }}" data-confirm="Reject this booking request?">{{ m.csrf() }}<input type="hidden" name="next" value="/admin/appointment/{{ a.id }}"><button class="btn btn-danger">Reject</button></form></span></div>
+{% endif %}
+<div class="cols">
+  <section class="panel"><h2>People</h2><dl class="facts">
+    <dt>Patient</dt><dd>{{ a.patient }}</dd><dt>Patient email</dt><dd>{{ a.patient_email }}</dd>
+    <dt>Doctor</dt><dd>{{ a.doctor }}</dd><dt>Specialty</dt><dd>{{ a.specialty }}</dd></dl></section>
+  <section class="panel"><h2>Booking</h2><dl class="facts">
+    <dt>Date</dt><dd>{{ a.date|pretty_date }}</dd><dt>Time</dt><dd class="num">{{ a.time|time_range }}</dd>
+    <dt>Status</dt><dd>{{ m.pill(a.status) }}</dd>
+    <dt>Visit fee</dt><dd class="num">{{ a.visit_fee|egp }}</dd>
+    {% for s in svcs %}<dt>{{ s.name }}</dt><dd class="num">{{ s.price|egp }}</dd>{% else %}<dt>Services</dt><dd>None</dd>{% endfor %}
+    {% if a.coupon_discount %}<dt>Coupon {{ a.coupon_code }}</dt><dd class="num">−{{ a.coupon_discount|egp }}</dd>{% endif %}
+    {% if a.points_used %}<dt>Points ({{ a.points_used }})</dt><dd class="num">−{{ a.points_discount|egp }}</dd>{% endif %}
+    <dt><b>Total</b></dt><dd class="num"><b>{{ a.total|egp }}</b></dd></dl></section>
+</div>
+<section class="panel record"><h2>Medical information</h2>
+  <h4>Diagnosis</h4><p>{{ a.diagnosis or 'Not available yet.' }}</p>
+  <h4>Prescription</h4><p>{{ a.prescription or 'Not available yet.' }}</p>
+  <h4>Notes</h4><p>{{ a.notes or 'Not available yet.' }}</p></section>
+{% endblock %}

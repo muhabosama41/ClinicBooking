@@ -1,0 +1,29 @@
+{% extends 'base.html' %}{% import '_macros.html' as m %}{% block title %}Services{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Services</h1><p>Optional extras a patient can add to a visit. Each has its own price and adds no time to the visit. Patients can add several to one booking, or none.</p></div></div>
+<form method="post" action="{{ url_for('admin.add_service') }}" class="panel">
+  {{ m.csrf() }}<h2>Add a service</h2>
+  <div class="form-grid">
+    <label class="field"><span>Name</span><input name="name" required></label>
+    <label class="field"><span>Specialty</span><select name="specialty_id">{% for s in specialties %}<option value="{{ s.id }}">{{ s.name }}</option>{% endfor %}</select></label>
+    <label class="field"><span>Price (EGP)</span><input type="number" name="price" min="0" step="1" value="0" required></label>
+    <label class="field wide"><span>Description</span><input name="description"></label>
+  </div>
+  <button class="btn" style="margin-top:16px">Add service</button>
+</form>
+<div class="panel flush" style="margin-top:24px"><div class="table-wrap"><table>
+  <thead><tr><th>Name</th><th>Specialty</th><th>Price (EGP)</th><th>Available</th><th></th></tr></thead>
+  <tbody>
+  {% for s in rows %}
+  {% set f = 'sf' ~ s.id %}
+  <tr>
+    <td style="min-width:200px"><input form="{{ f }}" name="name" value="{{ s.name }}" aria-label="Name" required>
+      <input form="{{ f }}" name="description" value="{{ s.description or '' }}" aria-label="Description" placeholder="Description" style="margin-top:6px"></td>
+    <td><select form="{{ f }}" name="specialty_id" aria-label="Specialty">{% for sp in specialties %}<option value="{{ sp.id }}" {{ 'selected' if sp.id == s.specialty_id }}>{{ sp.name }}</option>{% endfor %}</select></td>
+    <td style="width:130px"><input form="{{ f }}" type="number" name="price" min="0" step="1" value="{{ '%g' % s.price }}" aria-label="Price" required></td>
+    <td><label class="row" style="gap:8px"><input form="{{ f }}" type="checkbox" name="is_active" value="1" {{ 'checked' if s.is_active }}> {{ 'Yes' if s.is_active else 'Hidden' }}</label></td>
+    <td class="right"><form id="{{ f }}" method="post" action="{{ url_for('admin.edit_service', sid=s.id) }}" class="inline">{{ m.csrf() }}<button class="btn btn-ghost btn-sm">Save</button></form></td>
+  </tr>
+  {% else %}<tr><td colspan="5"><div class="empty">No services yet.</div></td></tr>{% endfor %}
+  </tbody></table></div></div>
+{% endblock %}

@@ -1,0 +1,48 @@
+{% extends 'base.html' %}{% import '_macros.html' as m %}{% block title %}{{ doc.name }}{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>{{ doc.name }}</h1><p>Visit fee, details and working hours.</p></div>
+<a class="btn btn-ghost" href="{{ url_for('admin.doctors') }}">Back to doctors</a></div>
+
+<form method="post" class="panel">
+  {{ m.csrf() }}<h2>Details</h2>
+  <div class="form-grid">
+    <label class="field"><span>Full name</span><input name="name" value="{{ doc.name }}" required></label>
+    <label class="field"><span>Email</span><input type="email" name="email" value="{{ doc.email }}" required></label>
+    <label class="field"><span>New password</span><input name="password" minlength="6" placeholder="Leave empty to keep the current one" autocomplete="off"></label>
+    <label class="field"><span>Specialty</span><select name="specialty_id">{% for s in specialties %}<option value="{{ s.id }}" {{ 'selected' if s.id == doc.specialty_id }}>{{ s.name }}</option>{% endfor %}</select></label>
+    <label class="field"><span>Visit fee (EGP)</span><input type="number" name="fee" min="0" step="1" value="{{ '%g' % doc.fee }}" required>
+      <small>{{ VISIT_MINUTES }}-minute visit. Applies to new bookings only.</small></label>
+    <label class="field"><span>Years of experience</span><input type="number" name="experience" min="0" value="{{ doc.experience }}"></label>
+    <label class="field"><span>Phone</span><input name="phone" value="{{ doc.phone or '' }}"></label>
+    <label class="field"><span>Education</span><input name="education" value="{{ doc.education or '' }}"></label>
+    <label class="field wide"><span>Short bio</span><input name="bio" value="{{ doc.bio or '' }}"></label>
+  </div>
+  <button class="btn" style="margin-top:16px">Save details</button>
+</form>
+
+<section class="panel" id="schedule">
+  <h2>Working hours</h2>
+  <p class="muted" style="margin:-6px 0 14px">Patients can book {{ VISIT_MINUTES }}-minute visits inside these hours. Changes don't affect appointments already booked.</p>
+  <form method="post" action="{{ url_for('admin.add_schedule', did=doc.id) }}" class="block-form" style="border-top:1px solid #e8eeec">
+    {{ m.csrf() }}
+    <select name="day" aria-label="Day" required><option value="">Day</option>{% for d in WEEKDAYS %}<option>{{ d }}</option>{% endfor %}</select>
+    <input type="time" name="start_time" aria-label="Start time" required>
+    <input type="time" name="end_time" aria-label="End time" required>
+    <button class="btn btn-brass btn-sm">Add hours</button><span></span>
+  </form>
+  {% for b in blocks %}
+  <div class="block-form">
+    <form method="post" action="{{ url_for('admin.update_schedule', did=doc.id, sid=b.id) }}" style="display:contents">
+      {{ m.csrf() }}
+      <select name="day" aria-label="Day">{% for d in WEEKDAYS %}<option {{ 'selected' if d == b.day }}>{{ d }}</option>{% endfor %}</select>
+      <input type="time" name="start_time" value="{{ b.start_time }}" aria-label="Start time" required>
+      <input type="time" name="end_time" value="{{ b.end_time }}" aria-label="End time" required>
+      <button class="btn btn-ghost btn-sm">Save</button>
+    </form>
+    <form method="post" action="{{ url_for('admin.delete_schedule', did=doc.id, sid=b.id) }}" data-confirm="Remove these hours?">{{ m.csrf() }}<button class="btn btn-danger btn-sm">Remove</button></form>
+  </div>
+  {% else %}
+  <div class="empty">No working hours yet. Add a day above so patients can book this doctor.</div>
+  {% endfor %}
+</section>
+{% endblock %}

@@ -1,0 +1,85 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="container">
+
+    <h3 class="mb-3">Book with {{doc.name}}</h3>
+
+    <p class="text-muted">Specialty: {{doc.specialty}}</p>
+
+    <form method="get" class="card p-3 mb-4">
+        <label class="form-label">Select Date</label>
+
+        <input
+            class="form-control mb-3"
+            type="date"
+            name="date"
+            min="{{today}}"
+            value="{{date}}"
+            required
+        >
+
+        <button class="btn btn-outline-primary">
+            Show Available Slots
+        </button>
+    </form>
+
+    <form method="post">
+
+        <input type="hidden" name="date" value="{{date}}">
+
+        <div class="card p-3 mb-4">
+            <h5>Select Medical Service</h5>
+
+            <select name="service_id" class="form-select" required>
+                <option value="">Choose a service</option>
+
+                {% for s in services %}
+                <option value="{{s.id}}">
+                    {{s.name}} - {{s.price}} EGP
+                    ({{s.duration_minutes}} minutes)
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        {% if date %}
+        <div class="card p-3 mb-4">
+            <h5>Available Time Slots</h5>
+
+            {% if slots %}
+            <div class="d-flex flex-wrap gap-2 mt-3">
+                {% for s in slots %}
+                <input
+                    type="radio"
+                    class="btn-check"
+                    name="time"
+                    id="t{{loop.index}}"
+                    value="{{s}}"
+                    required
+                >
+
+                <label class="btn btn-outline-success" for="t{{loop.index}}">
+                    {{s}}
+                </label>
+                {% endfor %}
+            </div>
+
+            {% else %}
+            <div class="alert alert-warning mt-3">
+                No free slots on this date.
+            </div>
+            {% endif %}
+        </div>
+        {% endif %}
+
+        {% if date and slots and services %}
+        <button class="btn btn-success btn-lg">
+            Confirm Booking
+        </button>
+        {% endif %}
+
+    </form>
+</div>
+
+{% endblock %}

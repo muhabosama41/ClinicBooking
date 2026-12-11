@@ -1,0 +1,56 @@
+{% extends 'base.html' %}{% import '_macros.html' as m %}{% block title %}Appointments{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Appointments</h1><p>The clinic admin approves new bookings. Once a booking is accepted, complete the visit after you've seen the patient.</p></div></div>
+
+<div class="figures">
+  <div class="figure"><b>{{ fee|egp }}</b><span>Visit fee</span></div>
+  <div class="figure"><b>{{ VISIT_MINUTES }} min</b><span>Visit duration</span></div>
+  <div class="figure"><b>{{ ready }}</b><span>Accepted, ready for you</span></div>
+  <div class="figure"><b>{{ pending }}</b><span>Waiting for admin approval</span></div>
+</div>
+
+<nav class="chips" style="margin-bottom:16px" aria-label="Filter by status">
+  {% for key, label in [('', 'All'), ('pending', 'Pending'), ('accepted', 'Accepted'), ('completed', 'Completed')] %}
+  <a class="chip" href="{{ url_for('doctor.dashboard', status=key) if key else url_for('doctor.dashboard') }}" {% if flt == key %}aria-current="true"{% endif %}>{{ label }}</a>
+  {% endfor %}
+</nav>
+
+<div class="panel flush"><div class="table-wrap">
+<table>
+  <thead><tr><th>Patient</th><th>When</th><th>Duration</th><th>Services</th><th class="right">Visit fee</th><th class="right">Services fee</th><th>Status</th><th></th></tr></thead>
+  <tbody>
+  {% for r in rows %}
+  <tr>
+    <td>{{ r.patient }}</td>
+    <td class="num">{{ r.date|pretty_date }}<span class="sub">{{ r.time|time_range }}</span></td>
+    <td class="num">{{ VISIT_MINUTES }} min</td>
+    <td>{{ r.services_list or '—' }}</td>
+    <td class="right num">{{ r.visit_fee|egp }}</td>
+    <td class="right num">{{ r.services_total|egp if r.services_total else '—' }}</td>
+    <td>{{ m.pill(r.status) }}</td>
+    <td class="right">
+      {% if r.status == 'pending' %}
+        <span class="muted small" style="white-space:nowrap">Waiting for the admin</span>
+      {% elif r.status == 'accepted' %}
+        <a class="btn btn-brass btn-sm" href="{{ url_for('doctor.complete_visit', aid=r.id) }}">Complete visit</a>
+      {% endif %}
+    </td>
+  </tr>
+  {% else %}
+  <tr><td colspan="8"><div class="empty">No appointments here yet.</div></td></tr>
+  {% endfor %}
+  </tbody>
+</table></div></div>
+
+<section class="panel" id="schedule" style="margin-top:24px">
+  <h2>My weekly schedule</h2>
+  <p class="muted" style="margin:-6px 0 12px">Your working hours are set by the clinic admin. Ask them if you need a change.</p>
+  <div class="week">
+    {% for day in WEEKDAYS %}
+    <div class="week-row"><span class="day">{{ day }}</span>
+      {% if sched[day] %}<div class="hours">{% for s in sched[day] %}<span>{{ s.start_time }} – {{ s.end_time }}</span>{% endfor %}</div>
+      {% else %}<span class="off">Off</span>{% endif %}</div>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

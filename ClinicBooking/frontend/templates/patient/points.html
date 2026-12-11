@@ -1,0 +1,18 @@
+{% extends 'base.html' %}{% block title %}Loyalty points{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Loyalty points</h1>
+<p>Earn {{ per_visit }} points for every completed visit. Each point is worth {{ point_value|egp }} off your next booking.</p></div>
+<a class="btn" href="{{ url_for('patient.doctors') }}">Book a visit</a></div>
+<div class="figures"><div class="figure"><b>{{ balance }}</b><span>Points balance</span></div>
+  <div class="figure"><b>{{ (balance * point_value)|egp }}</b><span>Discount available</span></div></div>
+<div class="panel flush"><div class="table-wrap"><table>
+  <thead><tr><th>Date</th><th>What happened</th><th>Visit</th><th class="right">Points</th></tr></thead>
+  <tbody>
+  {% for l in ledger %}
+  <tr><td class="num">{{ l.created_at[:10] }}</td>
+    <td>{{ {'earn':'Earned for a completed visit','redeem':'Used as a discount','refund':'Returned after a cancelled or rejected booking'}[l.kind] }}</td>
+    <td class="num">{% if l.date %}{{ l.date|pretty_date }}<span class="sub">{{ l.time }}</span>{% else %}—{% endif %}</td>
+    <td class="right num"><b>{{ '+' ~ l.points if l.points > 0 else l.points }}</b></td></tr>
+  {% else %}<tr><td colspan="4"><div class="empty">No points yet. Complete a visit to earn your first {{ per_visit }}.</div></td></tr>{% endfor %}
+  </tbody></table></div></div>
+{% endblock %}

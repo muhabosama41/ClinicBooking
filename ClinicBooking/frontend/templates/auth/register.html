@@ -1,0 +1,19 @@
+{% extends 'auth/_layout.html' %}{% import '_macros.html' as m %}
+{% block title %}Create account{% endblock %}
+{% block form %}
+<h2>Create your account</h2>
+<p class="lead">It takes a minute. Doctors are added by the clinic.</p>
+<form method="post">
+  {{ m.csrf() }}
+  <label class="field"><span>Full name</span>
+    <input name="name" autocomplete="name" autofocus required value="{{ request.form.name or '' }}"></label>
+  <label class="field"><span>Email</span>
+    <input type="email" name="email" autocomplete="username" required value="{{ request.form.email or '' }}"></label>
+  <label class="field"><span>Password</span>
+    <span class="pw"><input type="password" id="password" name="password" minlength="6" autocomplete="new-password" required>
+    <button type="button" data-toggle-password="password" aria-pressed="false">Show</button></span>
+    <small>At least 6 characters.</small></label>
+  <button class="btn btn-block">Create account</button>
+</form>
+<p class="alt">Already registered? <a href="{{ url_for('auth.login') }}">Sign in</a></p>
+{% endblock %}

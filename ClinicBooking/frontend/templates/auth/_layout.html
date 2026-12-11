@@ -1,0 +1,32 @@
+{% import '_macros.html' as m %}
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}{% endblock %} · Clinic</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+<div class="auth">
+  <section class="auth-art">
+    <a class="brand" href="{{ url_for('auth.login') }}">{{ m.pulse_mark() }}Clinic</a>
+    <div>
+      <h1>Your visit, booked in a minute.</h1>
+      <p>Pick a doctor, choose a time that fits your day, and add any extra service you need.</p>
+      <svg class="pulse" viewBox="0 0 600 120" role="img" aria-label="Heartbeat line">
+        <path d="M0 70 H150 l14 -10 l14 10 H238 l12 16 l20 -76 l22 100 l14 -40 H380 l16 -14 l18 14 H600"/>
+      </svg>
+    </div>
+    <span class="small" style="color:#7fa19b">Appointments, visit records and schedules in one place.</span>
+  </section>
+  <section class="auth-form">
+    <div class="auth-card">
+      {{ m.flashes() }}
+      {% block form %}{% endblock %}
+    </div>
+  </section>
+</div>
+<script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
+</body>
+</html>

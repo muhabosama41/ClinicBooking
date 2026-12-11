@@ -1,0 +1,8 @@
+{% macro csrf() %}<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">{% endmacro %}
+{% macro pill(status) %}<span class="pill pill-{{ status }}">{{ status|capitalize }}</span>{% endmacro %}
+{% macro flashes() %}
+{% with msgs = get_flashed_messages(with_categories=true) %}
+{% for cat, text in msgs %}<div class="notice notice-{{ cat }}" role="{{ 'alert' if cat == 'danger' else 'status' }}">{{ text }}</div>{% endfor %}
+{% endwith %}
+{% endmacro %}
+{% macro pulse_mark() %}<svg viewBox="0 0 34 20" aria-hidden="true"><path d="M0 11h8l3-8 5 15 4-11 2 4h12" fill="none" stroke="#cfae74" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>{% endmacro %}

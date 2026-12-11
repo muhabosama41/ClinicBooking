@@ -1,0 +1,30 @@
+{% extends 'base.html' %}{% import '_macros.html' as m %}{% block title %}My appointments{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>My appointments</h1><p>Your visits, the services you added, any discount, and what each one costs.</p></div>
+<a class="btn" href="{{ url_for('patient.doctors') }}">Book a visit</a></div>
+<div class="panel flush"><div class="table-wrap">
+<table>
+  <thead><tr><th>Doctor</th><th>When</th><th>Services</th><th class="right">Visit fee</th><th class="right">Services fee</th><th class="right">Discount</th><th class="right">Total</th><th>Status</th><th></th></tr></thead>
+  <tbody>
+  {% for r in rows %}
+  <tr>
+    <td>{{ r.doctor }}<span class="sub">{{ r.specialty }}</span></td>
+    <td class="num">{{ r.date|pretty_date }}<span class="sub">{{ r.time|time_range }}</span></td>
+    <td style="min-width:140px">{{ r.services_list or '—' }}</td>
+    <td class="right num">{{ r.visit_fee|egp }}</td>
+    <td class="right num">{{ r.services_total|egp if r.services_total else '—' }}</td>
+    <td class="right num">{% set disc = r.coupon_discount + r.points_discount %}{{ ('−' ~ (disc|egp)) if disc else '—' }}
+      {% if r.coupon_code %}<span class="sub">{{ r.coupon_code }}</span>{% endif %}</td>
+    <td class="right num"><b>{{ r.total|egp }}</b></td>
+    <td>{{ m.pill(r.status) }}</td>
+    <td class="right"><a class="btn btn-ghost btn-sm" href="{{ url_for('patient.appointment_detail', aid=r.id) }}">Details</a>
+      {% if r.status in ['pending','accepted'] %}
+      <form class="inline" method="post" action="{{ url_for('patient.cancel', aid=r.id) }}" data-confirm="Cancel this appointment?">{{ m.csrf() }}<button class="btn btn-danger btn-sm">Cancel</button></form>
+      {% endif %}</td>
+  </tr>
+  {% else %}
+  <tr><td colspan="9"><div class="empty">You have no appointments yet. <a href="{{ url_for('patient.doctors') }}">Find a doctor</a> to book your first visit.</div></td></tr>
+  {% endfor %}
+  </tbody>
+</table></div></div>
+{% endblock %}

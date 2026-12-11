@@ -1,0 +1,7 @@
+{% extends 'base.html' %}{% block content %}
+<h3>My Appointments</h3>
+<table class="table table-striped bg-white"><tr><th>Doctor</th><th>Date</th><th>Time</th><th>Status</th><th></th></tr>
+{% for r in rows %}<tr><td>{{r.doctor}}</td><td>{{r.date}}</td><td>{{r.time}}</td>
+<td><span class="badge bg-{{ {'pending':'warning','accepted':'success','rejected':'danger','cancelled':'secondary'}[r.status] }}">{{r.status}}</span></td>
+<td>{% if r.status in ['pending','accepted'] %}<form method="post" action="{{ url_for('cancel', aid=r.id) }}"><button class="btn btn-sm btn-outline-danger">Cancel</button></form>{% endif %}</td></tr>
+{% else %}<tr><td colspan="5">No appointments yet.</td></tr>{% endfor %}</table>{% endblock %}

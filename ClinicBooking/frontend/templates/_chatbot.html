@@ -1,0 +1,20 @@
+<div class="chat" id="chat" data-menu-url="{{ url_for('chatbot.menu') }}" data-ask-url="{{ url_for('chatbot.ask') }}">
+  <section class="chat-panel" id="chat-panel" role="dialog" aria-label="Clinic assistant" hidden>
+    <header class="chat-head">
+      <strong id="chat-title">Clinic assistant</strong>
+      <span class="chat-tools">
+        <button type="button" id="chat-lang" class="chat-lang" aria-label="Switch language">عربي</button>
+        <button type="button" id="chat-close" class="chat-x" aria-label="Close chat">×</button>
+      </span>
+    </header>
+    <div class="chat-log" id="chat-log" aria-live="polite"></div>
+    <div class="chat-chips" id="chat-chips"></div>
+    <form class="chat-form" id="chat-form" autocomplete="off">
+      <input id="chat-input" maxlength="300" placeholder="Type your question…" aria-label="Your question">
+      <button class="btn btn-sm" id="chat-send">Send</button>
+    </form>
+  </section>
+  <button type="button" class="chat-fab" id="chat-fab" aria-expanded="false" aria-controls="chat-panel" aria-label="Open clinic assistant">
+    <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M8 10h8M8 13h5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+  </button>
+</div>

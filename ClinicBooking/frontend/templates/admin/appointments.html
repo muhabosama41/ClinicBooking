@@ -1,0 +1,22 @@
+{% extends 'base.html' %}{% import '_macros.html' as m %}{% block title %}Appointments{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Appointments</h1><p>Every booking across all doctors. Pending requests are decided here.</p></div></div>
+<nav class="chips" style="margin-bottom:16px" aria-label="Filter by status">
+  {% for key, label in [('', 'All'), ('pending', 'Pending'), ('accepted', 'Accepted'), ('completed', 'Completed'), ('cancelled', 'Cancelled'), ('rejected', 'Rejected')] %}
+  <a class="chip" href="{{ url_for('admin.appointments', status=key) if key else url_for('admin.appointments') }}" {% if flt == key %}aria-current="true"{% endif %}>{{ label }}</a>{% endfor %}
+</nav>
+<div class="panel flush"><div class="table-wrap"><table>
+  <thead><tr><th>Patient</th><th>Doctor</th><th>When</th><th>Services</th><th class="right">Total</th><th>Status</th><th></th></tr></thead>
+  <tbody>
+  {% for a in rows %}
+  <tr><td>{{ a.patient }}</td><td>{{ a.doctor }}</td><td class="num">{{ a.date|pretty_date }}<span class="sub">{{ a.time|time_range }}</span></td>
+    <td>{{ a.services_list or '—' }}</td><td class="right num">{{ a.total|egp }}</td><td>{{ m.pill(a.status) }}</td>
+    <td class="right">
+      {% if a.status == 'pending' %}
+      <form class="inline" method="post" action="{{ url_for('admin.decide', aid=a.id, decision='accepted') }}">{{ m.csrf() }}<input type="hidden" name="next" value="{{ request.full_path.rstrip('?') }}"><button class="btn btn-sm">Accept</button></form>
+      <form class="inline" method="post" action="{{ url_for('admin.decide', aid=a.id, decision='rejected') }}" data-confirm="Reject this booking request?">{{ m.csrf() }}<input type="hidden" name="next" value="{{ request.full_path.rstrip('?') }}"><button class="btn btn-danger btn-sm">Reject</button></form>
+      {% endif %}
+      <a class="btn btn-ghost btn-sm" href="{{ url_for('admin.appointment_details', aid=a.id) }}">Details</a></td></tr>
+  {% else %}<tr><td colspan="7"><div class="empty">No appointments match this filter.</div></td></tr>{% endfor %}
+  </tbody></table></div></div>
+{% endblock %}

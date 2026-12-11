@@ -1,0 +1,40 @@
+{% extends 'base.html' %}{% import '_macros.html' as m %}{% block title %}Overview{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Overview</h1><p>What's happening at the clinic right now.</p></div></div>
+<div class="figures">
+  <div class="figure"><b>{{ stats.pending }}</b><span>Waiting for your decision</span></div>
+  <div class="figure"><b>{{ stats.today }}</b><span>Appointments today</span></div>
+  <div class="figure"><b>{{ stats.doctors }}</b><span>Doctors</span></div>
+  <div class="figure"><b>{{ stats.patients }}</b><span>Patients</span></div>
+</div>
+
+<div class="panel flush">
+  <div class="panel-head"><h2>Booking requests</h2><span class="muted small">Accept or reject each request. The patient is notified.</span></div>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Patient</th><th>Doctor</th><th>When</th><th>Services</th><th class="right">Total</th><th></th></tr></thead>
+    <tbody>
+    {% for a in pending %}
+    <tr><td>{{ a.patient }}</td><td>{{ a.doctor }}</td><td class="num">{{ a.date|pretty_date }}<span class="sub">{{ a.time|time_range }}</span></td>
+      <td>{{ a.services_list or '—' }}{% if a.coupon_code %}<span class="sub">Coupon {{ a.coupon_code }}</span>{% endif %}</td>
+      <td class="right num">{{ a.total|egp }}</td>
+      <td class="right">
+        <form class="inline" method="post" action="{{ url_for('admin.decide', aid=a.id, decision='accepted') }}">{{ m.csrf() }}<input type="hidden" name="next" value="/admin/"><button class="btn btn-sm">Accept</button></form>
+        <form class="inline" method="post" action="{{ url_for('admin.decide', aid=a.id, decision='rejected') }}" data-confirm="Reject this booking request?">{{ m.csrf() }}<input type="hidden" name="next" value="/admin/"><button class="btn btn-danger btn-sm">Reject</button></form>
+        <a class="btn btn-ghost btn-sm" href="{{ url_for('admin.appointment_details', aid=a.id) }}">Details</a></td></tr>
+    {% else %}<tr><td colspan="6"><div class="empty">No requests are waiting. New bookings appear here.</div></td></tr>{% endfor %}
+    </tbody></table></div>
+</div>
+
+<div class="panel flush" style="margin-top:24px">
+  <div class="panel-head"><h2>Latest decided appointments</h2><a class="btn btn-ghost btn-sm" href="{{ url_for('admin.appointments') }}">See all</a></div>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Patient</th><th>Doctor</th><th>When</th><th class="right">Total</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+    {% for a in recent %}
+    <tr><td>{{ a.patient }}</td><td>{{ a.doctor }}</td><td class="num">{{ a.date|pretty_date }}<span class="sub">{{ a.time|time_range }}</span></td>
+      <td class="right num">{{ a.total|egp }}</td><td>{{ m.pill(a.status) }}</td>
+      <td class="right"><a class="btn btn-ghost btn-sm" href="{{ url_for('admin.appointment_details', aid=a.id) }}">Details</a></td></tr>
+    {% else %}<tr><td colspan="6"><div class="empty">Nothing here yet.</div></td></tr>{% endfor %}
+    </tbody></table></div>
+</div>
+{% endblock %}

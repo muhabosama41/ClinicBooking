@@ -1,0 +1,76 @@
+{% extends 'base.html' %}{% import '_macros.html' as m %}{% block title %}Book {{ doc.name }}{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Book {{ doc.name }}</h1>
+<p>{{ doc.specialty }} · {{ VISIT_MINUTES }}-minute visit · {{ doc.fee|egp }}</p></div>
+<a class="btn btn-ghost" href="{{ url_for('patient.doctors') }}">Back to doctors</a></div>
+
+<form id="date-form" method="get" class="panel">
+  <label class="field" style="max-width:280px"><span>1. Choose a date</span>
+    <input type="date" name="date" min="{{ today }}" value="{{ date }}" required></label>
+  <noscript><button class="btn btn-sm" style="margin-top:10px">Show times</button></noscript>
+</form>
+
+{% if date %}
+  {% if slots %}
+  <form method="post" class="book-grid" style="margin-top:20px">
+    {{ m.csrf() }}
+    <input type="hidden" name="date" value="{{ date }}">
+    <div>
+      <section class="panel">
+        <h2>2. Choose a time</h2>
+        <p class="muted small" style="margin:-8px 0 14px">{{ date|pretty_date }} · each visit lasts {{ VISIT_MINUTES }} minutes</p>
+        <div class="slots" role="radiogroup" aria-label="Available times">
+          {% for s in slots %}
+          <label class="slot"><input type="radio" name="time" value="{{ s }}" data-range="{{ s|time_range }}" required {{ 'checked' if chosen_time == s }}><span>{{ s }}</span></label>
+          {% endfor %}
+        </div>
+      </section>
+      <section class="panel">
+        <h2>3. Add services <span class="muted" style="font:400 .95rem var(--sans)">(optional)</span></h2>
+        <p class="muted small" style="margin:-8px 0 14px">Tick as many as you need, or none. Services are priced separately and don't change your visit time.</p>
+        <div class="svc-list">
+          {% for s in services %}
+          <label class="svc multi"><input type="checkbox" name="service_ids" value="{{ s.id }}" data-price="{{ s.price }}" data-name="{{ s.name }}" {{ 'checked' if s.id|string in chosen_ids }}>
+            <span><span><b>{{ s.name }}</b>{% if s.description %}<small>{{ s.description }}</small>{% endif %}</span><span class="p">{{ s.price|egp }}</span></span></label>
+          {% else %}
+          <p class="muted">No extra services are offered for this specialty yet.</p>
+          {% endfor %}
+        </div>
+      </section>
+      <section class="panel">
+        <h2>4. Discounts <span class="muted" style="font:400 .95rem var(--sans)">(optional)</span></h2>
+        <label class="field" style="max-width:420px"><span>Coupon code</span>
+          <span class="coupon-row"><input id="coupon" name="coupon" value="{{ coupon_code }}" placeholder="For example WELCOME20" autocomplete="off" style="text-transform:uppercase">
+          <button type="button" class="btn btn-ghost" id="coupon-apply">Apply</button></span>
+          <small id="coupon-msg" role="status"></small></label>
+        {% if points > 0 %}
+        <label class="row" style="margin-top:16px;gap:10px"><input type="checkbox" name="use_points" value="1" id="use-points" {{ 'checked' if use_points }}>
+          <span>Use my loyalty points <b class="num">({{ points }} points = {{ (points * point_value)|egp }})</b></span></label>
+        {% else %}
+        <p class="muted small" style="margin-top:14px">You earn loyalty points on every completed visit and can use them here as a discount.</p>
+        {% endif %}
+      </section>
+    </div>
+    <aside class="panel summary" id="summary" data-fee="{{ doc.fee }}" data-points="{{ points }}" data-point-value="{{ point_value }}" data-check-url="{{ url_for('patient.coupon_check') }}">
+      <h2 style="margin-bottom:8px">Summary</h2>
+      <dl>
+        <div class="line"><dt>Doctor</dt><dd>{{ doc.name }}</dd></div>
+        <div class="line"><dt>Date</dt><dd>{{ date|pretty_date }}</dd></div>
+        <div class="line"><dt>Time</dt><dd id="sum-time">Choose a time</dd></div>
+        <div class="line"><dt>Visit fee</dt><dd>{{ doc.fee|egp }}</dd></div>
+        <div class="line"><dt>Services</dt><dd id="sum-service">None</dd></div>
+        <div class="line"><dt>Services fee</dt><dd id="sum-service-price">—</dd></div>
+        <div class="line" id="row-coupon" hidden><dt id="sum-coupon-label">Coupon</dt><dd id="sum-coupon"></dd></div>
+        <div class="line" id="row-points" hidden><dt>Loyalty points</dt><dd id="sum-points"></dd></div>
+        <div class="line total"><dt>Total</dt><dd id="sum-total">{{ doc.fee|egp }}</dd></div>
+      </dl>
+      <button class="btn btn-brass btn-block" id="confirm-btn" style="margin-top:18px">Request this appointment</button>
+      <p class="muted small" style="margin-top:10px">The clinic reviews your request and sends you a notification. You pay at the clinic.</p>
+    </aside>
+  </form>
+  {% else %}
+  <div class="panel" style="margin-top:20px"><div class="empty" style="padding:14px">
+    No free times for {{ date|pretty_date }}. The doctor may not work that day, or every hour is booked. Try another date.</div></div>
+  {% endif %}
+{% endif %}
+{% endblock %}

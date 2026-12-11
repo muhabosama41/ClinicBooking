@@ -1,0 +1,15 @@
+{% extends 'base.html' %}{% block title %}Medical history{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Medical history</h1><p>Diagnoses and prescriptions from your completed visits.</p></div></div>
+{% for r in records %}
+<section class="panel record">
+  <div class="row spread"><h3>{{ r.doctor }}</h3><span class="muted num">{{ r.date|pretty_date }} · {{ r.time }}</span></div>
+  <span class="muted">{{ r.specialty }}{% if r.services_list %} · {{ r.services_list }}{% endif %}</span>
+  <h4>Diagnosis</h4><p>{{ r.diagnosis }}</p>
+  <h4>Prescription</h4><p>{{ r.prescription or 'No prescription.' }}</p>
+  <h4>Doctor's notes</h4><p>{{ r.notes or 'No additional notes.' }}</p>
+</section>
+{% else %}
+<div class="panel"><div class="empty">No records yet. They appear here after a doctor completes one of your visits.</div></div>
+{% endfor %}
+{% endblock %}
